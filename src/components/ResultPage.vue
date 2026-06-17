@@ -115,11 +115,7 @@ function shareNative() {
 
       <!-- 人物区 -->
       <div class="poster-avatar-wrap">
-        <PosterCharacter
-          :id="result.id"
-          :color="result.color"
-          :color-light="result.colorLight || '#ffffff'"
-        />
+        <PosterCharacter :id="result.id" />
       </div>
 
       <!-- 信息区 -->
