@@ -1,6 +1,7 @@
 <script setup>
 import { ref } from 'vue'
 import html2canvas from 'html2canvas'
+import PosterCharacter from './PosterCharacter.vue'
 
 const props = defineProps({
   result: { type: Object, required: true },
@@ -12,11 +13,9 @@ const posterRef = ref(null)
 const saving = ref(false)
 const copied = ref(false)
 
-// 引流配置 — 替换为你的公众号名称 / 二维码图片
 const promo = {
   title: '扫码关注 · 获取更多赛程',
   subtitle: '世界杯观赛助手',
-  // 将二维码图片放到 public/qrcode.png 即可显示
   qrcode: './qrcode.png',
   showQrcode: false,
 }
@@ -30,16 +29,25 @@ async function savePoster() {
     const canvas = await html2canvas(posterRef.value, {
       scale: 2,
       useCORS: true,
-      backgroundColor: '#141b2d',
+      backgroundColor: '#0c0f18',
       logging: false,
       onclone: (_doc, element) => {
-        // 避免 Google Fonts 跨域污染 canvas
-        element.style.fontFamily = '-apple-system, BlinkMacSystemFont, "Segoe UI", "Microsoft YaHei", sans-serif'
+        const font = '-apple-system, BlinkMacSystemFont, "Segoe UI", "Microsoft YaHei", sans-serif'
+        const light = props.result.colorLight || '#ffffff'
+        element.style.fontFamily = font
         element.querySelectorAll('*').forEach((el) => {
-          el.style.fontFamily = '-apple-system, BlinkMacSystemFont, "Segoe UI", "Microsoft YaHei", sans-serif'
+          el.style.fontFamily = font
         })
-        element.querySelectorAll('.trait-tag').forEach((el) => {
-          el.style.border = `1px solid ${accent}55`
+        element.querySelectorAll('.poster-title').forEach((el) => {
+          el.style.background = 'none'
+          el.style.webkitTextFillColor = light
+          el.style.color = light
+        })
+        element.querySelectorAll('.poster-trait').forEach((el) => {
+          el.style.border = `1px solid ${accent}44`
+          el.style.color = light
+        })
+        element.querySelectorAll('.teams-label').forEach((el) => {
           el.style.color = accent
         })
       },
@@ -90,42 +98,72 @@ function shareNative() {
 <template>
   <div class="page result-page">
     <div class="result-header">
-      <p class="result-label">测试完成！你的球迷DNA是</p>
+      <p class="result-label">测试完成 · 你的球迷 DNA</p>
     </div>
 
-    <!-- 可截图分享的海报区域 -->
-    <div ref="posterRef" class="poster" :style="{ '--accent': result.color }">
-      <div class="poster-bg" :style="{ background: result.gradient }"></div>
-      <div class="poster-content">
-        <div class="poster-top">
-          <span class="poster-badge">2026 足球盛典</span>
-          <span class="poster-emoji">{{ result.emoji }}</span>
+    <div
+      ref="posterRef"
+      class="poster-card"
+      :style="{
+        '--c': result.color,
+        '--cl': result.colorLight || '#ffffff',
+      }"
+    >
+      <!-- 顶部渐变氛围 -->
+      <div class="poster-hero" :style="{ background: result.gradient }"></div>
+      <div class="poster-noise"></div>
+
+      <!-- 人物区 -->
+      <div class="poster-avatar-wrap">
+        <PosterCharacter
+          :id="result.id"
+          :color="result.color"
+          :color-light="result.colorLight || '#ffffff'"
+        />
+      </div>
+
+      <!-- 信息区 -->
+      <div class="poster-body">
+        <div class="poster-meta">
+          <span class="poster-event">2026 足球盛典</span>
+          <span class="poster-mbti">{{ result.mbti }}</span>
         </div>
-        <h2 class="poster-name" :style="{ color: result.color }">{{ result.name }}</h2>
-        <p class="poster-tagline">{{ result.tagline }}</p>
+
+        <div class="poster-title-row">
+          <h2 class="poster-title">{{ result.name }}</h2>
+          <span class="poster-flag">{{ result.emoji }}</span>
+        </div>
+
+        <p class="poster-tagline">「{{ result.tagline }}」</p>
+
         <div class="poster-traits">
           <span
             v-for="trait in result.traits"
             :key="trait"
-            class="trait-tag"
-            :style="{ color: result.color, borderColor: result.color + '55' }"
+            class="poster-trait"
           >
             {{ trait }}
           </span>
         </div>
-        <p class="poster-desc">{{ result.description }}</p>
-        <div class="poster-match">
-          <span class="match-label">灵魂主队</span>
-          <span class="match-teams">{{ result.matchTeams.join(' · ') }}</span>
+
+        <div class="poster-quote">
+          <p>{{ result.description }}</p>
         </div>
-        <div class="poster-footer">
-          <div class="poster-promo">
-            <p class="promo-title">{{ promo.title }}</p>
-            <p class="promo-sub">{{ promo.subtitle }}</p>
+
+        <div class="poster-teams">
+          <span class="teams-label">SOUL TEAMS</span>
+          <span class="teams-value">{{ result.matchTeams.join('  ·  ') }}</span>
+        </div>
+
+        <div class="poster-bottom">
+          <div class="poster-brand">
+            <p class="brand-title">{{ promo.title }}</p>
+            <p class="brand-sub">{{ promo.subtitle }}</p>
           </div>
           <div v-if="promo.showQrcode" class="poster-qr">
             <img :src="promo.qrcode" alt="二维码" />
           </div>
+          <div v-else class="poster-watermark">FAN DNA TEST</div>
         </div>
       </div>
     </div>
@@ -140,6 +178,6 @@ function shareNative() {
       <button class="btn-ghost" @click="$emit('restart')">重新测试</button>
     </div>
 
-    <p class="result-hint">点击「保存海报」下载图片 · 也可右键截图分享</p>
+    <p class="result-hint">点击「保存海报」下载高清图 · 分享给好友一起测</p>
   </div>
 </template>
