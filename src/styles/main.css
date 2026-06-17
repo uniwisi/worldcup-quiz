@@ -529,9 +529,38 @@ body {
 }
 
 .poster-qr img {
-  width: 52px;
-  height: 52px;
+  width: 56px;
+  height: 56px;
   border-radius: 6px;
+  background: #fff;
+  padding: 3px;
+  object-fit: contain;
+}
+
+.poster-qr-label {
+  display: block;
+  font-size: 0.55rem;
+  color: rgba(255, 255, 255, 0.5);
+  text-align: center;
+  margin-top: 4px;
+}
+
+.share-hint {
+  text-align: center;
+  font-size: 0.8rem;
+  color: var(--accent-green);
+  padding: 8px 12px;
+  border-radius: 8px;
+  background: rgba(0, 200, 83, 0.1);
+}
+
+.welcome-promo {
+  width: 100%;
+  max-width: 320px;
+}
+
+.result-page {
+  gap: 16px;
 }
 
 .result-actions {

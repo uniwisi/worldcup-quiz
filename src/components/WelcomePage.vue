@@ -1,4 +1,7 @@
 <script setup>
+import PromoBlock from './PromoBlock.vue'
+import { siteConfig } from '../config/site.js'
+
 defineEmits(['start'])
 </script>
 
@@ -32,6 +35,8 @@ defineEmits(['start'])
     <button class="btn-primary btn-start" @click="$emit('start')">
       开始测试
     </button>
+
+    <PromoBlock v-if="siteConfig.promo.showOnWelcome" compact class="welcome-promo" />
 
     <p class="footer-note">2026 足球盛典 · 趣味测试</p>
   </div>
