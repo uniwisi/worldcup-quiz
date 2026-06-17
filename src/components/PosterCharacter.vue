@@ -5,7 +5,7 @@ const props = defineProps({
   id: { type: String, required: true },
 })
 
-const src = computed(() => `${import.meta.env.BASE_URL}characters/${props.id}.png`)
+const src = computed(() => `${import.meta.env.BASE_URL}characters/${props.id}.webp`)
 </script>
 
 <template>
@@ -14,6 +14,8 @@ const src = computed(() => `${import.meta.env.BASE_URL}characters/${props.id}.pn
     :src="src"
     :alt="`${id} 球迷人格形象`"
     draggable="false"
+    loading="lazy"
+    decoding="async"
   />
 </template>
 
